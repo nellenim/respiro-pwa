@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+    } catch {}
+  </script>
+  <title>Respiro</title>
+  <meta name="description" content="Respiro – Sledování odvykání kouření, ušetřených peněz a zdravotních pokroků.">
+  <meta name="theme-color" content="#6650a4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141218" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Respiro">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <button type="button" id="btn-back" class="icon-btn" aria-label="Zpět" hidden>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5"></path>
+          <path d="m12 19-7-7 7-7"></path>
+        </svg>
+      </button>
+      <h1 id="header-title" class="top-bar-title">Respiro</h1>
+      <button type="button" id="btn-open-settings" class="icon-btn" aria-label="Nastavení">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <!-- Welcome / Needs Setup -->
+      <section id="view-welcome" class="view view-centered" hidden>
+        <img src="./icons/apple-touch-icon.png" alt="" width="88" height="88" class="welcome-logo">
+        <p id="welcome-text" class="welcome-text">Vítejte! Prosím, nastavte údaje v nastavení.</p>
+        <button type="button" id="btn-welcome-settings" class="btn btn-primary">Přejít do nastavení</button>
+      </section>
+
+      <!-- Dashboard Tab -->
+      <section id="view-dashboard" class="view" hidden>
+        <div class="hero-counter">
+          <p id="smoke-free-title" class="smoke-free-title">Jste bez cigarety</p>
+          <p id="counter-days" class="counter-days">0 dní</p>
+          <p id="counter-hours" class="counter-hours">0 hodin</p>
+          <p id="counter-min-sec" class="counter-min-sec">0 minut, 0 sekund</p>
+        </div>
+
+        <div class="card card-secondary">
+          <p id="saved-label" class="card-subtitle">Ušetřeno</p>
+          <p id="saved-money" class="saved-money">0,00 Kč</p>
+          <p id="unsmoked-label" class="saved-meta">(nevykouřeno: 0 ks)</p>
+          <p id="slips-deducted-label" class="saved-meta" hidden></p>
+        </div>
+
+        <div class="card card-tip">
+          <span class="tip-icon" aria-hidden="true">💡</span>
+          <p id="motivational-tip" class="tip-text"></p>
+        </div>
+
+        <button type="button" id="btn-open-slip-dialog" class="btn btn-danger btn-block">
+          Uklouzl(a) jsem / Restart
+        </button>
+
+        <div class="card card-surface">
+          <h2 id="slip-history-title" class="section-title">Historie uklouznutí</h2>
+          <p id="no-slips-msg" class="muted-text">Žádné zaznamenané prohřešky. Skvělá práce, jen tak dál!</p>
+          <ul id="slip-history-list" class="slip-list" hidden></ul>
+        </div>
+      </section>
+
+      <!-- Health Milestones Tab -->
+      <section id="view-health" class="view" hidden>
+        <h2 id="health-title" class="page-heading">Zdravotní pokroky</h2>
+        <div id="milestones-list" class="milestones-list"></div>
+      </section>
+
+      <!-- Settings Screen -->
+      <section id="view-settings" class="view" hidden>
+        <form id="settings-form" action="." method="post" novalidate aria-labelledby="header-title">
+          <div class="form-group">
+            <label for="input-cigs"><span id="label-cigs-text">Vykouřených cigaret denně</span> <span aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="input-cigs"
+              name="cigarettesPerDay"
+              inputmode="numeric"
+              pattern="[0-9]+"
+              enterkeyhint="next"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+              aria-describedby="err-cigs"
+            >
+            <span id="err-cigs" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="input-price"><span id="label-price-text">Cena za krabičku (Kč)</span> <span aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="input-price"
+              name="pricePerPack"
+              inputmode="decimal"
+              enterkeyhint="next"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+              aria-describedby="err-price"
+            >
+            <span id="err-price" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="input-quit-date"><span id="label-date-text">Datum a čas</span> <span aria-hidden="true">*</span></label>
+            <input
+              type="datetime-local"
+              id="input-quit-date"
+              name="quitDateTime"
+              required
+              aria-describedby="err-date"
+            >
+            <span id="err-date" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" id="btn-save-settings" class="btn btn-primary btn-block">
+            Uložit a začít
+          </button>
+        </form>
+
+        <hr class="divider">
+
+        <div class="settings-block">
+          <h2 id="lang-section-title" class="section-title">Jazyk</h2>
+          <div class="segmented-group" role="group" aria-labelledby="lang-section-title">
+            <button type="button" id="btn-lang-cs" class="btn btn-segment" aria-pressed="true">Čeština</button>
+            <button type="button" id="btn-lang-en" class="btn btn-segment" aria-pressed="false">English</button>
+          </div>
+        </div>
+
+        <div class="settings-block">
+          <h2 id="theme-section-title" class="section-title">Motiv</h2>
+          <div class="segmented-group" role="group" aria-labelledby="theme-section-title">
+            <button type="button" id="btn-theme-system" class="btn btn-segment" aria-pressed="true">Systém</button>
+            <button type="button" id="btn-theme-light" class="btn btn-segment" aria-pressed="false">Světlý</button>
+            <button type="button" id="btn-theme-dark" class="btn btn-segment" aria-pressed="false">Tmavý</button>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="settings-block">
+          <h2 id="backup-section-title" class="section-title">Záloha dat</h2>
+          <p id="backup-desc" class="muted-text small-text">Data jsou uložena pouze v tomto telefonu. Zde si je můžete zazálohovat do souboru nebo obnovit.</p>
+          <div class="backup-actions">
+            <button type="button" id="btn-export-data" class="btn btn-outlined">Exportovat zálohu</button>
+            <div class="file-import-wrapper">
+              <input type="file" id="input-import-file" name="backupFile" accept="application/json,.json" class="visually-hidden">
+              <label for="input-import-file" id="label-import-data" class="btn btn-outlined">Obnovit ze zálohy</label>
+            </div>
+          </div>
+          <p id="backup-status" class="backup-status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Hlavní navigace" hidden>
+      <button type="button" id="tab-dashboard" class="nav-tab" aria-current="page">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span id="tab-dashboard-label">Přehled</span>
+      </button>
+      <button type="button" id="tab-health" class="nav-tab">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <span id="tab-health-label">Zdraví</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Slip Activity Modal Dialog -->
+  <dialog id="slip-dialog" closedby="any" aria-labelledby="slip-dialog-title">
+    <div class="dialog-body">
+      <h1 id="slip-dialog-title" class="dialog-title">Zaznamenat aktivitu</h1>
+      <p id="slip-dialog-question" class="dialog-text">Uklouzl(a) jste a vykouřil(a) cigaretu?</p>
+
+      <div class="stepper">
+        <button type="button" id="btn-slip-minus" class="stepper-btn" aria-label="Snížit počet">−</button>
+        <output id="slip-quantity" class="stepper-value" aria-live="polite">1</output>
+        <button type="button" id="btn-slip-plus" class="stepper-btn" aria-label="Zvýšit počet">+</button>
+      </div>
+
+      <form method="dialog" class="dialog-stack">
+        <button type="submit" value="log" id="btn-confirm-slip" class="btn btn-primary btn-block">
+          Zapsat uklouznutí (1 ks)
+        </button>
+        <hr class="divider">
+        <button type="button" id="btn-trigger-restart" class="btn btn-text-danger btn-block">
+          Restartovat celou cestu
+        </button>
+        <div class="dialog-footer">
+          <button type="submit" value="cancel" id="btn-close-slip" class="btn btn-text" autofocus>
+            Zavřít
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Confirm Restart Modal Dialog -->
+  <dialog id="restart-dialog" closedby="any" aria-labelledby="restart-dialog-title">
+    <div class="dialog-body">
+      <h1 id="restart-dialog-title" class="dialog-title">Restartovat cestu?</h1>
+      <p id="restart-dialog-text" class="dialog-text">
+        Opravdu chcete restartovat celou cestu? Tímto se resetuje čas odvykání na aktuální okamžik a vymaže se celá historie uklouznutí.
+      </p>
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" value="cancel" id="btn-cancel-restart" class="btn btn-text" autofocus>
+          Zpět
+        </button>
+        <button type="submit" value="restart" id="btn-confirm-restart" class="btn btn-danger">
+          Ano, restartovat
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

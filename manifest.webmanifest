@@ -1,0 +1,25 @@
+{
+  "name": "Respiro – Quit Smoking Tracker",
+  "short_name": "Respiro",
+  "description": "Sledování odvykání kouření, ušetřených peněz a zdravotních pokroků.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#141218",
+  "theme_color": "#6650a4",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
